@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ Tarjeta Mágica de Navidad ✨</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', cursive, sans-serif;
+        }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0b132b, #1c2541, #3a506b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+        canvas#nieveCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .tarjeta {
+            position: relative;
+            z-index: 10;
+            background: linear-gradient(145deg, #ffffff, #ffe6e6);
+            padding: 35px 25px;
+            border-radius: 25px;
+            max-width: 92%;
+            width: 580px;
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.45), 0 0 80px rgba(255,0,0,0.25);
+            border: 4px double #c8102e;
+            animation: flotar 4s ease-in-out infinite;
+        }
+        @keyframes flotar {
+            0%,100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        h1 {
+            color: #c8102e;
+            text-align: center;
+            font-size: 28px;
+            text-shadow: 2px 2px #ffd700;
+        }
+        #emojiGrande {
+            font-size: 110px;
+            text-align: center;
+            display:block;
+            margin:12px 0;
+            animation: girarSuave 6s linear infinite;
+        }
+        @keyframes girarSuave {
+            0% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+            100% { transform: rotate(-5deg); }
+        }
+        textarea {
+            width:100%;
+            height:145px;
+            padding:15px;
+            border-radius:15px;
+            border:3px solid #ffd700;
+            font-size:19px;
+            resize:none;
+            margin:10px 0;
+        }
+        .contenedorBotones {
+            display:flex;
+            gap:7px;
+            flex-wrap:wrap;
+            justify-content:center;
+        }
+        button {
+            padding:11px 13px;
+            border:none;
+            border-radius:12px;
+            font-weight:bold;
+            cursor:pointer;
+            color:white;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: scale(1.08);
+        }
+        .btnMusica { background-color:#228b22; }
+        .btnPausarMusica { background-color:#c8102e; }
+        .btnCambiarDiseño { background-color:#ffb300; }
+        .btnPausarNieve { background-color:#4682b4; }
+        .btnQuitarNieve { background-color:#9370db; }
+        .btnBrillo { background-color:#ff69b4; }
+        .credito {
+            margin-top:15px;
+            font-size:12px;
+            text-align:center;
+            color:#444;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="nieveCanvas"></canvas>
+    <div class="tarjeta">
+        <h1>🎁 ¡FELIZ NAVIDAD Y AÑO NUEVO! 🎁</h1>
+        <span id="emojiGrande">🎄</span>
+        <textarea id="cajaMensaje" placeholder="Escribe aquí tu mensaje especial para esa persona...">¡Deseo que la magia de la navidad llene tu corazón de mucha felicidad, salud y amor! ✨💖</textarea>
+        <div class="contenedorBotones">
+            <button class="btnMusica" onclick="reproducirMusica()">🔊 Reproducir Música</button>
+            <button class="btnPausarMusica" onclick="pausarMusica()">🔇 Pausar Música</button>
+            <button class="btnCambiarDiseño" onclick="cambiarElDiseño()">🎨 Cambiar Personaje</button>
+            <button class="btnPausarNieve" onclick="pausarLaNieve()">❄️ Pausar Nieve</button>
+            <button class="btnQuitarNieve" onclick="apagarLaNieve()">☀️ Quitar Nieve</button>
+            <button class="btnBrillo" onclick="efectoBrillo()">✨ Efecto Magia</button>
+        </div>
+        <div class="credito">Música: Jingle Bells - Kevin MacLeod (incompetech.com)</div>
+    </div>
+
+    <audio id="cancionNavideña" loop>
+        <source src="https://incompetech.com/music/royalty-free/mp3-royaltyfree/Jingle%20Bells%203.mp3" type="audio/mpeg">
+    
+
+    <script>
+        // MÚSICA
+        const cancion = document.getElementById("cancionNavideña");
+        function reproducirMusica(){ cancion.play(); }
+        function pausarMusica(){ cancion.pause(); }
+
+        // CAMBIAR LOS DISEÑOS
+        const listaDibujos = ["🎄","🎅","🦌","🎁","⭐","🔔","🍪","🧑‍🎄","🕯️","🎀"];
+        let posicion = 0;
+        function cambiarElDiseño(){
+            posicion++;
+            if(posicion >= listaDibujos.length) posicion = 0;
+            document.getElementById("emojiGrande").innerText = listaDibujos[posicion];
+        }
+
+        // EFECTO DE BRILLO MAGICO
+        function efectoBrillo(){
+            document.body.style.boxShadow = "inset 0 0 90px rgba(255, 215, 0,0.6)";
+            setTimeout(()=>{
+                document.body.style.boxShadow = "none";
+            }, 1200);
+        }
+
+        // COPOS DE NIEVE MEJORADOS
+        const lienzo = document.getElementById("nieveCanvas");
+        const ctx = lienzo.getContext("2d");
+        let coposNieve = [];
+        let nieveEncendida = true;
+
+        function ajustarLienzo(){
+            lienzo.width = window.innerWidth;
+            lienzo.height = window.innerHeight;
+        }
+        window.addEventListener("resize", ajustarLienzo);
+        ajustarLienzo();
+
+        class CopoNieve{
+            constructor(){
+                this.x = Math.random() * lienzo.width;
+                this.y = Math.random() * lienzo.height;
+                this.tamano = Math.random() * 5 + 1.5;
+                this.velocidadY = Math.random() * 1.7 + 0.4;
+                this.velocidadX = Math.random() * 0.7 - 0.35;
+                this.opacidad = Math.random();
+            }
+            mover(){
+                this.y += this.velocidadY;
+                this.x += this.velocidadX;
+                if(this.y > lienzo.height){
+                    this.y = -15;
+                    this.x = Math.random() * lienzo.width;
+                }
+            }
+            dibujar(){
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.tamano, 0, Math.PI*2);
+                ctx.fillStyle = `rgba(255,255,255, ${this.opacidad})`;
+                ctx.fill();
+            }
+        }
+
+        for(let i = 0; i < 180; i++){
+            coposNieve.push(new CopoNieve());
+        }
+
+        function animacionNieve(){
+            ctx.clearRect(0,0,lienzo.width,lienzo.height);
+            if(nieveEncendida){
+                coposNieve.forEach(copo => {
+                    copo.mover();
+                    copo.dibujar();
+                })
+            }
+            requestAnimationFrame(animacionNieve);
+        }
+        animacionNieve();
+
+        function pausarLaNieve(){ nieveEncendida = true; }
+        function apagarLaNieve(){ nieveEncendida = false; }
+    </script>
+</body>
+</html>
